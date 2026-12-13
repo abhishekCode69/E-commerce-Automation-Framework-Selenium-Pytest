@@ -1,12 +1,15 @@
 from selenium.webdriver.common.by import By
 from pages.base_page import BasePage
 from pages.login_page import LoginPage
+from pages.account_deleted_page import AccountDeletedPage
 
 
 class HomePage(BasePage):
     URL = "https://automationexercise.com"
     PRODUCT_NAMES = (By.CSS_SELECTOR, ".features_items .productinfo p")
     LOGIN_LINK = (By.CSS_SELECTOR, "a[href='/login']")
+    LOGGED_IN_AS = (By.XPATH, "//a[contains(., 'Logged in as')]")
+    DELETE_ACCOUNT_LINK = (By.CSS_SELECTOR, "a[href='/delete_account']")
 
     def open(self):
         self.driver.get(self.URL)
@@ -18,3 +21,10 @@ class HomePage(BasePage):
     def go_to_login(self):
         self.click(self.LOGIN_LINK)
         return LoginPage(self.driver)
+    
+    def get_logged_in_text(self):
+        return self.get_text(self.LOGGED_IN_AS)
+    
+    def delete_account(self):
+        self.click(self.DELETE_ACCOUNT_LINK)
+        return AccountDeletedPage(self.driver)
