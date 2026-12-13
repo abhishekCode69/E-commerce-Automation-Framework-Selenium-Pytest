@@ -1,5 +1,5 @@
 from selenium.common.exceptions import ElementClickInterceptedException
-from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support.ui import Select, WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
@@ -22,6 +22,10 @@ class BasePage:
         element = self.wait.until(EC.visibility_of_element_located(locator))
         element.clear()
         element.send_keys(text)
+
+    def select_by_text(self, locator, text):
+        element = self.wait.until(EC.visibility_of_element_located(locator))
+        Select(element).select_by_visible_text(text)
 
     def get_text(self, locator):
         return self.wait.until(EC.visibility_of_element_located(locator)).text
