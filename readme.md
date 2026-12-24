@@ -1,11 +1,12 @@
 # E-commerce Automation Framework (Selenium + Pytest)
 
-A UI test automation framework for [automationexercise.com](https://automationexercise.com), built with Python, Selenium WebDriver and Pytest using the Page Object Model. The project is built step by step, and this README lists what is done and what is planned.
+A test automation framework for [automationexercise.com](https://automationexercise.com), built with Python, Selenium WebDriver and Pytest using the Page Object Model. The project is built step by step, and this README lists what is done and what is planned.
 
 ## Tech Stack
 
 - Python, Selenium WebDriver, Pytest
 - Page Object Model (POM)
+- Requests (API calls for test data cleanup)
 - Faker (unique test data)
 - Git and GitHub (feature branches and pull requests)
 
@@ -14,11 +15,12 @@ A UI test automation framework for [automationexercise.com](https://automationex
 - **Page Object Model:** `BasePage` wraps common actions (click, type, dropdown select, text reads) with explicit waits. Page classes hold only locators and actions, and assertions live in tests
 - **Page chaining:** page methods return the next page object, so tests read like the user journey
 - **Pytest fixtures:** a `driver` fixture in `conftest.py` handles browser setup and teardown
+- **Self-cleaning test data:** a `new_user` fixture generates a unique user, and its teardown deletes the account through the API even if the test fails
+- **API client:** a small `requests`-based client (currently: delete account)
 - **Command-line options:** `--browser` (chrome or firefox) and `--headless`
 - **Markers:** `smoke` and `regression`, registered with strict marker checking
 - **Ad handling:** Google ad domains are blocked in Chrome, and `BasePage` falls back to a JavaScript click if an element is covered
 - **Test data:** a fresh, unique user is generated per run with Faker and a UUID suffix
-- **Self-cleaning registration test:** the test creates an account, verifies it, then deletes it, so no data is left on the shared site
 
 ## Current Test Coverage
 
@@ -33,6 +35,8 @@ A UI test automation framework for [automationexercise.com](https://automationex
 ## Project Structure
 
 ```
+├── api/
+│   └── api_client.py            # API calls (delete account)
 ├── pages/
 │   ├── base_page.py             # common actions with explicit waits
 │   ├── home_page.py
@@ -45,10 +49,15 @@ A UI test automation framework for [automationexercise.com](https://automationex
 │   └── test_signup.py
 ├── utils/
 │   └── data_generator.py        # unique test user data
-├── conftest.py                  # driver fixture and CLI options
+├── conftest.py                  # driver and new_user fixtures, CLI options
 ├── pytest.ini                   # markers and default options
 └── requirements.txt
 ```
+
+## Design Notes
+
+- **Cleanup in fixture teardown:** the account is deleted after the test whether it passed or failed, and deleting twice is harmless
+- **API results live in the body:** this site's API can return HTTP 200 while the response body carries `responseCode: 404`, so API checks must read the body
 
 ## Setup
 
@@ -71,7 +80,7 @@ pytest -m smoke               # smoke tests only
 pytest -m regression          # regression tests only
 pytest --headless             # no browser window
 pytest --browser firefox      # run on Firefox (ad blocking is Chrome only)
-pytest tests/test_signup.py::test_register_and_delete_user   # one test
+pytest tests/test_signup.py::test_register_and_delete_user -s   # one test, with cleanup output
 ```
 
 ## Roadmap
@@ -80,13 +89,13 @@ pytest tests/test_signup.py::test_register_and_delete_user   # one test
 - [x] Page Object Model
 - [x] Smoke and regression markers
 - [x] Signup and full registration flow with generated test data
+- [x] Automatic cleanup through a fixture and the API
 - [ ] Login and logout tests (valid and invalid credentials)
-- [ ] Automatic cleanup through a fixture
+- [ ] API-created users for faster UI tests (hybrid approach)
 - [ ] Products, search and cart
 - [ ] Checkout and payment (end-to-end)
 - [ ] Data-driven and negative tests
 - [ ] HTML reports with failure screenshots
-- [ ] API tests and hybrid (API + UI) tests
 - [ ] Parallel execution
 - [ ] Jenkins CI pipeline
 - [ ] Docker and Selenium Grid
