@@ -2,6 +2,9 @@
 import pytest
 from selenium import webdriver
 
+from api.api_client import ApiClient
+from utils.data_generator import generate_user
+
 # Handling irritating ads on the test site by blocking and rerouting them to my own pc 
 # Ad servers are redirected to your own computer, so ads never load
 AD_BLOCK_RULES = ", ".join(
@@ -49,3 +52,11 @@ def driver(request):
     driver.maximize_window()
     yield driver
     driver.quit()
+    
+@pytest.fixture
+def new_user():
+    user = generate_user()
+    yield user
+    # teardown: runs even if the test failed, so no account is left behind
+    response = ApiClient().delete_account(user["email"], user["password"])
+    print(f"\n[cleanup] HTTP {response.status_code} | {response.text}")

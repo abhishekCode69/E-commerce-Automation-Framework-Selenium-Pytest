@@ -15,8 +15,8 @@ def test_signup_with_new_email_opens_account_form(driver):
 
 
 @pytest.mark.regression
-def test_register_and_delete_user(driver):
-    user = generate_user()
+def test_register_and_delete_user(driver, new_user):
+    user = new_user
 
     account_page = (
         HomePage(driver)
@@ -26,6 +26,9 @@ def test_register_and_delete_user(driver):
     )
     created_page = account_page.create_account(user)
     assert "ACCOUNT CREATED" in created_page.get_heading().upper()
+  
+#   Forced failure Test:
+#   assert False, "forcing a failure to test cleanup"
 
     home = created_page.click_continue()
     assert user["name"].lower() in home.get_logged_in_text().lower()
