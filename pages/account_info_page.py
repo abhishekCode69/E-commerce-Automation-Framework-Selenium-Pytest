@@ -1,4 +1,5 @@
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 from pages.base_page import BasePage
 from pages.account_created_page import AccountCreatedPage
 
@@ -26,6 +27,11 @@ class AccountInfoPage(BasePage):
     ZIPCODE = (By.CSS_SELECTOR, "[data-qa='zipcode']")
     MOBILE_NUMBER = (By.CSS_SELECTOR, "[data-qa='mobile_number']")
     CREATE_ACCOUNT_BUTTON = (By.CSS_SELECTOR, "[data-qa='create-account']")
+
+    def wait_until_loaded(self):
+        # the password field exists only on this page, so it proves we have arrived
+        self.wait.until(EC.visibility_of_element_located(self.PASSWORD))
+        return self
 
     def get_heading(self):
         return self.get_text(self.HEADING)

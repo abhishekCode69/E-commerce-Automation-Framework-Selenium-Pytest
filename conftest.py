@@ -60,3 +60,16 @@ def new_user():
     # teardown: runs even if the test failed, so no account is left behind
     response = ApiClient().delete_account(user["email"], user["password"])
     print(f"\n[cleanup] HTTP {response.status_code} | {response.text}")
+ 
+ 
+# This one creates the account in setup, so the test starts with a ready-made user.   
+@pytest.fixture
+def api_user():
+    user = generate_user()
+    response = ApiClient().create_account(user)
+    body = response.json()
+    assert body["responseCode"] == 201, f"API user creation failed: {response.text}"
+    yield user
+    # teardown: delete the account whether the test passed or failed
+    cleanup = ApiClient().delete_account(user["email"], user["password"])
+    print(f"\n[cleanup] {cleanup.text}")
